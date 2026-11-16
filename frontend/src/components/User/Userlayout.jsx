@@ -55,20 +55,30 @@ const Userlayout = () => {
     display:'flex',
     alignItems:'center',
     padding: 0,
-  }
+  } 
 
   // logout
    const logout = async ()=>{
     try{
       setLoading(true);
-      await http.get("/api/user/logout");
-      navigate('/')
+      const {data} = await http.get("/api/user/logout");
+      toast.success(data.message);
+      navigate('/');
       setLoading(false);
-    }catch(err){
-      toast.error(err.response ? err.response.data.message : err.message)
-      // console.log(err)
     }
-   }
+    catch(err){
+      console.log("logout error:", err.response?.message)
+      toast.error(
+        err.response?.data?.message || err.message
+        
+      );
+    }
+  
+
+
+};
+
+
   return (
     <Layout className='min-h-screen!'>
       <Sider style={siderStyle} collapsible collapsed={open}>

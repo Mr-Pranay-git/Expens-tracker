@@ -15,7 +15,7 @@ userRouter.post('/signup', createUser);
 userRouter.post('/login', login);
 
 // @GET /api/user/logout
-userRouter.get('/api/user/logout', logout)
+userRouter.get('/logout', logout)
 
 // @POST /api/user/send-mail
 userRouter.post('/send-mail', sendEmail);

@@ -65,7 +65,7 @@ export const login = async (req, res)=>{
             httpOnly : true,
             maxAge: 86400000, //milliseconds in a day
             secure: process.env.ENVIRONMENT !== "DEV",
-            sameSite : process.env.Environment === "DEV" ? "lax": "none",
+            sameSite : process.env.ENVIRONMENT === "DEV" ? "lax": "none",
             path : "/",
             domain : undefined,
         });
@@ -78,7 +78,7 @@ export const login = async (req, res)=>{
 
 export const logout = async (req,res)=>{
     try{
-        req.cookie('authToken', null, {
+        res.clearCookie('authToken',  {
             httpOnly:true,
             secure: process.env.ENVIRONMENT !== "DEV",
             sameSite: process.env.ENVIRONMENT === "DEV" ? 'lax':"none",
@@ -86,11 +86,14 @@ export const logout = async (req,res)=>{
             domain: undefined,
             maxAge: 0,
         });
-        res.status(200).json({
-            message: err.message || "Logout Success"
+        return res.status(200).json({
+            message: "Logout Success"
         });
     } catch(err){
-
+        // console.log("logout Error:", err)
+        return res.status(500).json({
+            message: err.message
+        });
     }
 }
 export const forgotPassword = async (req, res)=>{
