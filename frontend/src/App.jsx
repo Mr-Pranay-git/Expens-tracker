@@ -11,7 +11,7 @@ const Userlayout = lazy(()=> import('./components/User/Userlayout'));
 const ForgotPassword = lazy(()=> import('./components/Home/ForgotPassword'));
 const Dashboard = lazy(()=> import('./components/User/Dashboard'));
 const Report = lazy(()=> import('./components/User/Report'));
-
+const Transactions =  lazy(()=> import('./components/User/Transactions'));
 
 const App = () => {
   return (
@@ -28,9 +28,10 @@ const App = () => {
         <Userlayout/>
       </Guard>}
       >
+      <Route index element={<Dashboard />}  />
        <Route path='dashboard' element={<Dashboard/>}/>
        <Route path='report' element={<Report/>}/>
-
+        <Route path='transactions' element={<Transactions />} />
       </Route>      
       <Route path='/*' element={<PageNotFound/>}/>
       </Routes>
