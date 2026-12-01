@@ -2,6 +2,9 @@ import { DeleteOutlined, EditOutlined, SearchOutlined } from "@ant-design/icons"
 import { Button, Card, Form, Input, Modal, Popconfirm, Select, Table } from "antd";
 import { useState } from "react";
 import { toast } from "react-toastify";
+import useSWR, { mutate } from "swr";
+import fetcher from "../../utils/fetcher";
+import http from "../../utils/http";
 
 const {Item} = Form;
 
@@ -58,7 +61,7 @@ const Transactions = ()=>{
                     title="Are you sure ?"
                     description="Once you update, You can also re-update"
                     onCancel={()=> toast.info("No Change occur !")}
-                    // onConfirm={() => onEditTransaction(obj)}
+                    onConfirm={() => onEditTransaction(obj)}
                     >
                         <Button
                             type="text"
@@ -67,10 +70,10 @@ const Transactions = ()=>{
                         />
                     </Popconfirm>
                     <Popconfirm
-                        title="Are you sure"
+                        title="Are you sure ?"
                         description="Once you deleted, you can re-store"
                         onCancel={()=> toast.info("Your data is safe !")}
-                        // onConfirm={()=> onDelete(obj._id)}
+                        onConfirm={()=> onDelete(obj._id)}
                     >
                         <Button 
                             type="text"
@@ -85,6 +88,61 @@ const Transactions = ()=>{
         
     ]
 
+    const {data: transactions, error,isLoading} = useSWR(
+        "/api/transaction/get",
+        fetcher
+    );
+
+    const onFinish = async (values)=>{
+        try{
+            setLoading(true);
+            await http.post("/api/transaction/create", values);
+            toast.success("Transaction created successfully !");
+            mutate("/api/transaction/get");
+            setModal(false);    
+            transactionForm.resetFields();
+        }catch(err){
+            toast.error(err?.response?.data?.message || err.message);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    const onUpdate = async (values)=>{
+        try{
+            setLoading(true);
+            await http.put(`/api/transaction/update/${edit._id}`, values);
+            toast.success("Transaction updated successfully !");
+            mutate("/api/transaction/get");
+            setModal(false);   
+            setEdit(null); 
+            transactionForm.resetFields();
+        }catch(err){
+            toast.error(err?.response?.data?.message || err.message);
+        }finally{
+            setLoading(false);
+        }
+    }
+    
+    // this is code for delete 
+    const onDelete = async (id)=>{
+        try{
+            setLoading(true);
+            await http.delete(`/api/transaction/delete/${id}`);
+            toast.success("Transaction deleted successfully !");
+            mutate("/api/transaction/get");
+        }catch(err){
+            toast.error(err?.response?.data?.message || err.message);
+        }finally{
+            setLoading(false);
+        }
+    }
+
+    const onEditTransaction = (obj)=>{
+        setEdit(obj);
+        transactionForm.setFieldsValue(obj);
+        setModal(true);
+    }
 
     return (
         <div>
@@ -110,32 +168,38 @@ const Transactions = ()=>{
                 >
                     <Table
                         columns={columns}
-                        dataSource={[{},{}]}
+                        dataSource={transactions}
                         scroll={{x: "max-content"}}
+                        loading={isLoading}
                     />
                 </Card>
             </div>
             <Modal
-            open={modal}
-            onCancel={()=> setModal(false)}
-            title="Add new transaction"
-            footer={null}
+                open={modal}
+                onCancel={()=>{
+                    setModal(false)
+                    setEdit(null)
+                    transactionForm.resetFields()
+                }}
+                title="Add new transaction"
+                footer={null}
             >
                 <Form
-                layout="vertical"
-                form={transactionForm}
+                    layout="vertical"
+                    form={transactionForm}
+                    onFinish={edit ? onUpdate: onFinish}
                 >
                     <div className="grid md:grid-cols-2 gap-x-3">
                         <Item
                             label="Transaction Type"
-                            name= "transaction Type"
+                            name= "transactionType"
                             rules={[{required: true}]}
                         >
                             <Select
                                 placeholder="Transaction Type"
                                 options={[
                                     {label: "CR", value: "cr"},
-                                    {label: "DR", vlaue: "dr"},
+                                    {label: "DR", value: "dr"},
                                 ]}
                             />
                             
@@ -163,7 +227,7 @@ const Transactions = ()=>{
                                 placeholder="Payment Method"
                                 options={[
                                     {label: "Cash", value: "cash"},
-                                    {label: "Online", vlaue: "online"},
+                                    {label: "Online", value: "online"},
                                 ]}
                             />
                             
@@ -181,9 +245,9 @@ const Transactions = ()=>{
                             loading={loading}
                             type="text"
                             htmlType="submit"
-                            className="font-semibold text-white! bg-blue-500!"
+                            className={`font-semibold text-white! ${edit ? "bg-green-500!" : "bg-blue-500!"}`}
                         >
-                            Submit
+                            {edit ? "Update" : "Submit"}
                         </Button>
                     </Item>
                 </Form>
