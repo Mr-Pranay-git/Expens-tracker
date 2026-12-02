@@ -45,14 +45,15 @@ export const deleteTransaction = async (req,res)=>{
         res.json(transaction)
     }catch(err){
         res.status(500).json({
-            message : error.message || "Internal server error."
+            message : err.message || "Internal server error."
         })
     }
 }
 
 export const getTransaction = async (req, res)=>{
     try{
-        const transactions = await TransactionModal.find();
+        const {id} = req.user;
+        const transactions = await TransactionModal.find({userId:id});
         res.json(transactions);
     }catch(err){
         res.status(500).json({

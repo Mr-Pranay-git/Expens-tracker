@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import useSWR, { mutate } from "swr";
 import fetcher from "../../utils/fetcher";
 import http from "../../utils/http";
+import { formatDate } from "../../../../backend/src/utils/date";
 
 const {Item} = Form;
 
@@ -48,8 +49,9 @@ const Transactions = ()=>{
         },
         {
             title: "Date",
-            dataIndex: "crreatedAt",
-            key: "crreatedAt",           
+            dataIndex: "createdAt",
+            key: "createdAt",  
+            render : (date) => formatDate(date)         
         },
         {
             title: "Action",
