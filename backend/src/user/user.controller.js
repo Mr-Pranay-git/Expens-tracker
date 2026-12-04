@@ -54,6 +54,7 @@ export const login = async (req, res)=>{
     try{
         const {email, password} = req.body;
         const user = await UserModel.findOne({email})
+        console.log(user.password)
         if(!user)
             return res.status(404).json({message: 'User not found!'})
         const isLoged = await bcrypt.compare(password, user.password);

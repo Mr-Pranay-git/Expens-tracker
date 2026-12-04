@@ -30,5 +30,7 @@ app.use(express.urlencoded({extended: false}));
 //route level middleware
 import userRouter from './user/user.routes.js';
 import TransactionRouter from './transaction/transaction.routes.js';
+import DashboardRouter from './dashboard/dashboard.routes.js';
 app.use("/api/user", userRouter);
 app.use("/api/transaction", TransactionRouter);
+app.use("/api/dashboard", DashboardRouter);

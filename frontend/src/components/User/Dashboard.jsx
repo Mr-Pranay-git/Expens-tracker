@@ -2,8 +2,25 @@ import {Button, Card, Divider} from 'antd'
 import {BarChartOutlined, DollarOutlined, MinusCircleOutlined, PlusCircleOutlined} from '@ant-design/icons'
 import DailyTransactionChart from '../Shared/DailyTransactions';
 import { generateFakeTransactions } from '../../utils/fakeTransactions';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import http from '../../utils/http';
+import Loader from '../Shared/Loader';
 const fakeTransactions = generateFakeTransactions(30);
 const Dashboard = () => {
+
+  const [report, setReport] = useState(null);
+
+  useEffect(()=>{
+    http.get("/api/dashboard/report")
+    .then((res)=> setReport(res.data))
+    .catch(console.error);
+  }, []);
+
+  if (!report) return <Loader />
+
+  const {summary} = report;
+
   return (
     <div>
         <div className="grid md:grid-cols-4 gap-6">
@@ -24,10 +41,10 @@ const Dashboard = () => {
               <Divider type="vertical" className="h-24" />
               <div>
                 <h1 className='text-3xl font-bold text-rose-400'>
-                  100 T
+                  {summary.totalTransaction} T
                 </h1>
                 <p className='text-lg mt-1 text-zinc-400'>
-                  200 Estimate
+                  {summary.totalTransactionEstimate} Estimate
                 </p>
               </div>
             </div>
@@ -50,10 +67,10 @@ const Dashboard = () => {
               <Divider type="vertical" className="h-24" />
               <div>
                 <h1 className='text-3xl font-bold text-green-400'>
-                  100 T
+                  {summary.totalCredit} ₹
                 </h1>
                 <p className='text-lg mt-1 text-zinc-400'>
-                  200 Estimate
+                  {summary.totalCreditEstimate} Estimate
                 </p>
               </div>
             </div>
@@ -70,16 +87,16 @@ const Dashboard = () => {
                     className='bg-orange-600!'
                 />
                 <h1 className='text-xl font-semibold text-orange-600'>
-                  Total Credit
+                  Total Debit
                 </h1>
               </div>
               <Divider type="vertical" className="h-24" />
               <div>
                 <h1 className='text-3xl font-bold text-orange-400'>
-                  100 T
+                  {summary.totalDebit}T
                 </h1>
                 <p className='text-lg mt-1 text-zinc-400'>
-                  200 Estimate
+                  {summary.totalDebitEstimate} Estimate
                 </p>
               </div>
             </div>
@@ -102,10 +119,10 @@ const Dashboard = () => {
               <Divider type="vertical" className="h-24" />
               <div>
                 <h1 className='text-3xl font-bold text-indigo-400'>
-                  100 T
+                  {summary.balance} T
                 </h1>
                 <p className='text-lg mt-1 text-zinc-400'>
-                  200 Estimate
+                  {summary.balanceEstimate} Estimate
                 </p>
               </div>
             </div>
