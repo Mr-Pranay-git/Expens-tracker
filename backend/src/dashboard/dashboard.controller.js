@@ -26,7 +26,26 @@ export const getReport = async (req, res) =>{
 
         const estimate = (value) => Math.floor(value + value * 0.15);
 
-        // console.log(transactions);
+        // daily chart (last 30 days)
+        const dailyMap = {
+            "2025-12-31" : 1020
+        };
+
+        transactions.forEach((txn)=>{
+            const date = new Date(txn.createdAt).toISOString().slice(0,10);
+            dailyMap[date] = (dailyMap[date] || 0) + txn.amount;
+        });
+
+        const last30Days = [];
+        for (let i=29; i>=0; i--){
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateSTR = d.toISOString().slice(0,10);
+            last30Days.push({
+                date: dateSTR,
+                total: dailyMap[dateSTR] || 0,
+            })
+        }
         
         res.status(200).json({
             summary:{
@@ -39,7 +58,8 @@ export const getReport = async (req, res) =>{
                 totalCreditEstimate: estimate(totalCredit),
                 totalDebitEstimate: estimate(totalDebit),
                 balanceEstimate: estimate(balance),
-            }
+            },
+            chart: last30Days
         })
 
     } catch(err){

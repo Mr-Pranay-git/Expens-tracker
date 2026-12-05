@@ -19,7 +19,7 @@ const Dashboard = () => {
 
   if (!report) return <Loader />
 
-  const {summary} = report;
+  const {summary, chart} = report;
 
   return (
     <div>
@@ -130,7 +130,7 @@ const Dashboard = () => {
         </div>
 
         <div className=" md:block mt-5 grid md:grid-cols-1">
-          <DailyTransactionChart transactions={fakeTransactions} />
+          <DailyTransactionChart transactions={chart} />
         </div>
     </div>
   )
