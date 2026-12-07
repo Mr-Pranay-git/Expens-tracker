@@ -20,7 +20,7 @@ const Login = () => {
             // console.log("Respons:",data);
             const {role} = data;
             if(role == "admin")
-                toast.success("Admin Login Success")
+                return navigate("/app/admin/dashboard");
             if(role == "user")
                 return navigate("/app/user/dashboard");
 

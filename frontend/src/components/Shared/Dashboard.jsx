@@ -1,11 +1,11 @@
 import {Button, Card, Divider} from 'antd'
 import {BarChartOutlined, DollarOutlined, MinusCircleOutlined, PlusCircleOutlined} from '@ant-design/icons'
-import DailyTransactionChart from '../Shared/DailyTransactions';
+import DailyTransactionChart from './DailyTransactions';
 import { generateFakeTransactions } from '../../utils/fakeTransactions';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import http from '../../utils/http';
-import Loader from '../Shared/Loader';
+import Loader from './Loader';
 const fakeTransactions = generateFakeTransactions(30);
 const Dashboard = () => {
 
