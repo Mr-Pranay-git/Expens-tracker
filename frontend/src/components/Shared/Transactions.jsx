@@ -240,7 +240,7 @@ const Transactions = ()=>{
                         name="notes"
                         rules={[{required: true}]}
                     >
-                        <Input.TextArea placeholder="potaot, tomato, etc" />
+                        <Input.TextArea placeholder="potato, tomato, etc" />
                     </Item>
                     <Item>
                         <Button 

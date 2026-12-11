@@ -3,11 +3,16 @@ import TransactionModal from "../transaction/transaction.model.js";
 // getting all transaction (debit/credit) details done by logged in user
 export const getReport = async (req, res) =>{
     try{
-        const {id} = req.user;
-
-        const transactions = await TransactionModal.find({
-            userId: id
+        const {id, role} = req.user;
+        let transactions = [];
+        if(role === "admin"){
+             transactions = await TransactionModal.find()
+            .lean()
+        }else {
+             transactions = await TransactionModal.find({
+            userId: id,
         }).lean();
+        }
 
         let totalCredit = 0;
         let totalDebit = 0;

@@ -138,3 +138,16 @@ export const changePassword = async (req, res)=>{
         res.status(500).json({Error_message: err.message });
     }
 }
+
+export const getAllUsers = async (req, res)=>{
+    try{
+        const users = await UserModel
+        .find().sort({createdAt:-1});
+        res.json(users);
+        
+    }catch(err){
+        res.status(500).json({
+            message: error.message || "Internal server error."
+        })
+    }
+}

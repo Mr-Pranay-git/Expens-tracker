@@ -1,4 +1,4 @@
-import { AppstoreAddOutlined, BarChartOutlined, DollarCircleOutlined, DollarOutlined, LogoutOutlined, MenuOutlined } from '@ant-design/icons';
+import { AppstoreAddOutlined, BarChartOutlined, DollarCircleOutlined, DollarOutlined, LogoutOutlined, MenuOutlined, UserOutlined } from '@ant-design/icons';
 import { Button, Image, Layout, Menu, theme } from 'antd'
 import React, { useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -22,9 +22,9 @@ const items = [
     icon: <BarChartOutlined />
   },
   {
-    key: "/app/admin/transactions",
-    label: "Transactions",
-    icon: <DollarCircleOutlined />
+    key: "/app/admin/users",
+    label: "Users",
+    icon: <UserOutlined />
   }, 
 ]
 
@@ -72,7 +72,7 @@ const Adminlayout = () => {
       setLoading(false);
     }
     catch(err){
-      console.log("logout error:", err.response?.message)
+      // console.log("logout error:", err.response?.message)
       toast.error(
         err.response?.data?.message || err.message
         
