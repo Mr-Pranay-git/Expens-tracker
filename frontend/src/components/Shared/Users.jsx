@@ -52,16 +52,22 @@ const Users = ()=>{
             dataIndex: "status",
             key: "status",
             className: "capitalize",
-            render:(status) =>(
-                status ?
+            render:(staus, obj) =>(
+                staus ?
                 <Button
                 shape="circle"
                 icon={<EyeOutlined />}
+                className="bg-green-500! text-white!"
+                onClick={()=> onStatus(obj)}
+                loading ={loading}
                 />
                 :
                 <Button
                 shape="circle"
                 icon={<EyeInvisibleOutlined />}
+                className="bg-rose-400! text-white!"
+                onClick={()=> onStatus(obj)}
+                loading ={loading}
                 />
 
             )        
@@ -75,14 +81,12 @@ const Users = ()=>{
         fetcher
     );
 
-    
-    // this is code for delete 
-    const onDelete = async (id)=>{
+    const onStatus = async (obj)=>{
         try{
             setLoading(true);
-            await http.delete(`/api/transaction/delete/${id}`);
-            toast.success("Transaction deleted successfully !");
-            mutate("/api/transaction/get");
+            await http.put(`/api/user/status/${obj._id}`,{status : !obj.status});
+            toast.success("Status updated successfully !");
+            mutate("/api/user/get");
         }catch(err){
             toast.error(err?.response?.data?.message || err.message);
         }finally{

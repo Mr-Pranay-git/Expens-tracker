@@ -3,7 +3,8 @@ import {
     createUser, login, 
     sendEmail, forgotPassword, 
     verifyToken, changePassword,
-    logout,getAllUsers} from "./user.controller.js";
+    logout,getAllUsers, 
+    updateStatus} from "./user.controller.js";
 import {AdminUserGuard, verifyTokenGuard, AdminGuard} from '../middleware/guard.middleware.js';
 
 const userRouter = Router();
@@ -17,8 +18,11 @@ userRouter.post('/login', login);
 // @GET /api/user/logout
 userRouter.get('/logout', logout);
 
-// @GET /get
+// @GET /api/user/get
 userRouter.get('/get', AdminGuard, getAllUsers);
+
+// @GET /api/user/status
+userRouter.put(`/status/:id`, AdminGuard, updateStatus);
 
 // @POST /api/user/send-mail
 userRouter.post('/send-mail', sendEmail);
