@@ -143,9 +143,17 @@ export const changePassword = async (req, res)=>{
 
 export const getAllUsers = async (req, res)=>{
     try{
+        const {page,limit} = req.query;
+        const skip = (page-1) * limit;
         const users = await UserModel
-        .find().sort({createdAt:-1});
-        res.json(users);
+        .find().sort({createdAt:-1})
+        .skip(skip)
+        .limit(limit);
+        const total = await UserModel.countDocuments()
+        res.json({
+            data: users,
+            total
+        });
         
     }catch(err){
         res.status(500).json({

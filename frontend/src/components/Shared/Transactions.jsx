@@ -1,6 +1,6 @@
 import { DeleteOutlined, EditOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Card, Form, Input, Modal, Popconfirm, Select, Table } from "antd";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import useSWR, { mutate } from "swr";
 import fetcher from "../../utils/fetcher";
@@ -15,6 +15,14 @@ const Transactions = ()=>{
     const [edit, setEdit] = useState(null);
     const [modal, setModal] = useState(false);
     const [loading, setLoading] =  useState(false);
+    const [transactions, setTransactions] = useState([]);
+    const [no, setNo] = useState(0);
+    const [pagination, setPagination] = useState({
+        current:1,
+        pageSize:5,
+        total:0
+    });
+  
 
     const columns = [
         {
@@ -67,7 +75,7 @@ const Transactions = ()=>{
                     >
                         <Button
                             type="text"
-                            className="bg-green-100! text-green-500"
+                            className="bg-green-100! text-green-500!"
                             icon={<EditOutlined />}
                         />
                     </Popconfirm>
@@ -79,7 +87,7 @@ const Transactions = ()=>{
                     >
                         <Button 
                             type="text"
-                            className="bg-rose-100 text-rose-500"
+                            className="bg-rose-100! text-rose-500!"
                             icon={<DeleteOutlined />}
                         />
                     </Popconfirm>
@@ -90,17 +98,43 @@ const Transactions = ()=>{
         
     ]
 
-    const {data: transactions, error,isLoading} = useSWR(
-        "/api/transaction/get",
-        fetcher
-    );
+    // const {data: transactions, error,isLoading} = useSWR(
+    //     "/api/transaction/get",
+    //     fetcher
+    // );
+
+    const fetchTransactions = async (page=1, pageSize=5) =>{
+        try{
+            setLoading(true);
+            const res = await http.get(`/api/transaction/get?page=${page}&limit=${pageSize}`);
+            const {data,total} = res.data;
+            setTransactions(data);
+            setPagination({
+                current: page,
+                pageSize: pageSize,
+                total: total
+            })
+        }catch(err){
+            toast.error("Failed to fetch transactions");
+        }finally{
+            setLoading(false);
+        }
+
+    }
+
+    useEffect(()=>{
+        fetchTransactions(
+            pagination.current, 
+            pagination.pageSize
+        );
+    }, [no])
 
     const onFinish = async (values)=>{
         try{
             setLoading(true);
             await http.post("/api/transaction/create", values);
             toast.success("Transaction created successfully !");
-            mutate("/api/transaction/get");
+            setNo(no+1);
             setModal(false);    
             transactionForm.resetFields();
         }catch(err){
@@ -115,7 +149,7 @@ const Transactions = ()=>{
             setLoading(true);
             await http.put(`/api/transaction/update/${edit._id}`, values);
             toast.success("Transaction updated successfully !");
-            mutate("/api/transaction/get");
+            setNo(no+1);
             setModal(false);   
             setEdit(null); 
             transactionForm.resetFields();
@@ -132,7 +166,7 @@ const Transactions = ()=>{
             setLoading(true);
             await http.delete(`/api/transaction/delete/${id}`);
             toast.success("Transaction deleted successfully !");
-            mutate("/api/transaction/get");
+            setNo(no+1);
         }catch(err){
             toast.error(err?.response?.data?.message || err.message);
         }finally{
@@ -145,6 +179,13 @@ const Transactions = ()=>{
         transactionForm.setFieldsValue(obj);
         setModal(true);
     }
+
+    const handleTableChange = (pagination) =>{
+        fetchTransactions(
+            pagination.current,
+            pagination.pageSize
+        );
+    };
 
     return (
         <div>
@@ -167,12 +208,15 @@ const Transactions = ()=>{
                             </Button>
                         </div>   
                     }
-                >
+            >
                     <Table
                         columns={columns}
                         dataSource={transactions}
                         scroll={{x: "max-content"}}
-                        loading={isLoading}
+                        loading={loading}
+                        rowKey="_id"
+                        pagination={pagination}
+                        onChange={handleTableChange}
                     />
                 </Card>
             </div>

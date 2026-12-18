@@ -53,8 +53,18 @@ export const deleteTransaction = async (req,res)=>{
 export const getTransaction = async (req, res)=>{
     try{
         const {id} = req.user;
-        const transactions = await TransactionModal.find({userId:id}).sort({createdAt: -1});
-        res.json(transactions);
+        const {page, limit} = req.query;  
+        const skip = (page-1) * limit;    
+        const transactions = await TransactionModal
+        .find({userId:id})
+        .sort({createdAt: -1})
+        .skip(skip)
+        .limit(limit);
+        const total = await TransactionModal.countDocuments({userId:id});
+        res.json({
+            data: transactions,
+            total
+        });
     }catch(err){
         res.status(500).json({
             message: error.message || "Internal server error."
